@@ -6,20 +6,20 @@ use crate::app::Message;
 use crate::ipg_widgets::ipg_sash;
 use crate::state::{Containers, Widgets};
 use crate::widgets::callbacks::{CallbackName, invoke_callback_with_args};
-use crate::widgets::ipg_rule::RuleStyle;
+use crate::widgets::ipg_container::{ContainerStyle, ContainerStyleStd};
 use crate::widgets::ipg_sash::{SashStyle, SashStyleStd};
 use crate::widgets::ipg_text;
 use crate::widgets::widget_param_update::{WidgetParamUpdate, set_t_value};
 
 use crate::IpgState;
 
-use iced::widget::{center, column, container, rule, scrollable};
+use iced::widget::{self, column, container, rule, scrollable};
 use iced::{Element, Renderer, Theme};
 use iced::{Length, Widget};
 
+use crate::widgets::ipg_scrollable::Scrollable;
 use ipg_sash::sash::resize as sash_resize;
 use ipg_sash::sash::{Id, SashH};
-use crate::widgets::ipg_scrollable::Scrollable;
 
 use pyo3::{Py, PyAny, pyclass};
 type PyObject = Py<PyAny>;
@@ -33,18 +33,21 @@ pub struct TableBasic {
     pub body: Vec<Vec<String>>,
     pub body_text_format_id: Option<usize>,
     pub body_text_style_id: Option<usize>,
+    pub body_container_style_id: Option<usize>,
+    pub body_container_style_std: Option<ContainerStyleStd>,
     pub column_widths: Vec<f32>,
     pub footer_height: Option<f32>,
     pub footer: Option<Vec<String>>,
     pub footer_text_format_id: Option<usize>,
     pub footer_text_style_id: Option<usize>,
+    pub footer_container_style_id: Option<usize>,
+    pub footer_container_style_std: Option<ContainerStyleStd>,
     pub header_height: Option<f32>,
     pub header: Option<Vec<String>>,
     pub header_text_format_id: Option<usize>,
     pub header_text_style_id: Option<usize>,
-    pub header_body_divider_rule_height: f32,
-    pub body_footer_divider_rule_height: f32,
-    pub rule_style_id: Option<usize>,
+    pub header_container_style_id: Option<usize>,
+    pub header_container_style_std: Option<ContainerStyleStd>,
     pub min_size: f32,
     pub resize_columns_enabled: bool,
     pub resize_table_enabled: bool,
@@ -91,35 +94,47 @@ impl TableBasic {
             .and_then(Widgets::as_sash_style)
             .cloned();
 
-        let rule_style_opt = self
-            .lookup(widgets, self.rule_style_id)
-            .and_then(Widgets::as_rule_style)
+        let body_container_style_opt = self
+            .lookup(widgets, self.body_container_style_id)
+            .and_then(Widgets::as_container_style)
             .cloned();
 
-        let header = header_footer(
+        let footer_container_style_opt = self
+            .lookup(widgets, self.footer_container_style_id)
+            .and_then(Widgets::as_container_style)
+            .cloned();
+
+        let header_container_style_opt = self
+            .lookup(widgets, self.header_container_style_id)
+            .and_then(Widgets::as_container_style)
+            .cloned();
+
+        let header = Some(basic(
             wid,
             true,
+            &[self.header.clone().unwrap_or_default()],
             widgets,
-            &self.header.clone().unwrap_or(vec![]),
             self.column_widths.clone(),
-            self.header_height,
+            self.header_height.unwrap_or(25.0),
+            false,
+            false,
             self.header_sash_size,
             header_sash_style_opt,
             &self.header_sash_style_std,
             Some(self.min_size),
             self.header_text_style_id,
             self.header_text_format_id,
-            self.header_body_divider_rule_height,
-            rule_style_opt.clone(),
-            if self.scrollable_height.is_some() { 10.0 } else { 0.0 },
-        );
+            header_container_style_opt,
+            self.header_container_style_std.clone(),
+        ));
 
-        let body = table_body(
+        let body = basic(
             wid,
+            false,
             &self.body.clone(),
             widgets,
             self.column_widths.clone(),
-            self.body_row_heights.unwrap_or(30.0),
+            self.body_row_heights.unwrap_or(25.0),
             self.body_row_highlight,
             self.body_row_outline,
             self.body_sash_size,
@@ -128,25 +143,28 @@ impl TableBasic {
             Some(self.min_size),
             self.body_text_style_id,
             self.body_text_format_id,
+            body_container_style_opt,
+            self.body_container_style_std.clone(),
         );
 
-        let footer = header_footer(
+        let footer = Some(basic(
             wid,
-            false,
+            true,
+            &[self.footer.clone().unwrap_or_default()],
             widgets,
-            &self.footer.clone().unwrap_or(vec![]),
             self.column_widths.clone(),
-            self.footer_height,
+            self.footer_height.unwrap_or(25.0),
+            false,
+            false,
             self.footer_sash_size,
             footer_sash_style_opt,
             &self.footer_sash_style_std,
             Some(self.min_size),
             self.footer_text_style_id,
             self.footer_text_format_id,
-            self.body_footer_divider_rule_height,
-            rule_style_opt,
-            if self.scrollable_height.is_some() { 10.0 } else { 0.0 },
-        );
+            footer_container_style_opt,
+            self.footer_container_style_std.clone(),
+        ));
 
         let body = if let Some(sh) = self.scrollable_height {
             scrollable(body).height(sh).boxed()
@@ -165,101 +183,13 @@ impl TableBasic {
 
         let table = column(table_vec);
 
-        Some(
-            container(table)
-                .style(move |theme| {
-                    if self.body_row_outline {
-                        container::bordered_box(theme)
-                    } else {
-                        container::transparent(theme)
-                    }
-                })
-                .boxed(),
-        )
+        Some(table.boxed())
     }
 }
 
-fn header_footer<'a>(
+fn basic<'a>(
     id: usize,
-    header: bool,
-    widgets: &HashMap<usize, Widgets>,
-    hf: &[String],
-    sizes: Vec<f32>,
-    height: Option<f32>,
-    sash_size: f32,
-    sash_style_opt: Option<SashStyle>,
-    sash_style_std: &'a Option<SashStyleStd>,
-    min_size: Option<f32>,
-    text_style_id: Option<usize>,
-    text_format_id: Option<usize>,
-    line_height: f32,
-    rule_style_opt: Option<RuleStyle>,
-    bar_width: f32,
-) -> Option<Element<'a, Message>> {
-    if hf.len() == 0 {
-        return None;
-    }
-
-    let mut children = vec![];
-
-    let mut txt = ipg_text::Text::default();
-
-    txt.style_id = text_style_id;
-    txt.format_id = text_format_id;
-    txt.show = true;
-
-    for (index, hf_text) in hf.iter().enumerate() {
-        txt.content = hf_text.clone();
-        let txt_element = txt.construct(widgets);
-        if txt_element.is_none() {
-            panic!("Unable to construct text for content {} with index {}", &hf_text, index)
-        } else {
-            children.push(txt_element.unwrap());
-        }
-    }
-
-    let sash = SashH::new(children, sizes.clone(), height.unwrap_or(30.0), sash_size)
-        .min_size(min_size.unwrap_or_default())
-        .on_resize(move |s_id, idx, val| Message::Table(id, TableBasicMessage::ResizeH(s_id, idx, val)))
-        .sync_sashes(sizes.clone())
-        .style(move |theme, status| {
-            if let Some(st) = sash_style_opt.clone() {
-                st.to_iced(theme, status, sash_style_std)
-            } else {
-                ipg_sash::sash::subtle(theme, status)
-            }
-        })
-        .clip(true)
-        .boxed();
-
-    let rl = rule::horizontal(line_height);
-    let rl = if let Some(st) = rule_style_opt {
-        rl.style(move |theme| st.to_iced(theme)).boxed()
-    } else {
-        rl.boxed()
-    };
-
-    let width: f32 = sizes.into_iter().sum();
-
-    if header {
-        Some(
-            container(column![sash, rl])
-                .width(width + bar_width)
-                .style(container::rounded_box)
-                .boxed(),
-        )
-    } else {
-        Some(
-            container(column![rl, sash])
-                .width(width + bar_width)
-                .style(container::rounded_box)
-                .boxed(),
-        )
-    }
-}
-
-fn table_body<'a>(
-    id: usize,
+    header_footer: bool,
     body: &[Vec<String>],
     widgets: &HashMap<usize, Widgets>,
     sizes: Vec<f32>,
@@ -272,6 +202,8 @@ fn table_body<'a>(
     min_size: Option<f32>,
     text_style_id: Option<usize>,
     text_format_id: Option<usize>,
+    container_style_opt: Option<ContainerStyle>,
+    container_style_std_opt: Option<ContainerStyleStd>,
 ) -> Element<'a, Message> {
     let mut txt = ipg_text::Text::default();
 
@@ -279,16 +211,20 @@ fn table_body<'a>(
     txt.format_id = text_format_id;
     txt.show = true;
 
+
     let rows: Vec<Element<'a, Message>> = body
         .iter()
         .enumerate()
         .map(|(i, row)| {
+            let container_style_opt_local = container_style_opt.clone();
+            let container_style_std_opt_local = container_style_std_opt.clone();
+
             let sash: Element<'a, Message> = SashH::new(
                 row.iter()
                     .map(|cell| {
                         txt.content = cell.clone();
                         let txt_element = txt.construct(widgets);
-                        center(txt_element.unwrap().boxed()).boxed()
+                        txt_element.unwrap().boxed()
                     })
                     .collect(),
                 sizes.clone(),
@@ -311,7 +247,7 @@ fn table_body<'a>(
             .clip(true)
             .boxed();
 
-            if i % 2 == 1 && highlight {
+            if i % 2 == 1 && highlight && !header_footer {
                 container(sash)
                     .style(move |theme: &Theme| {
                         let base = theme.palette().background.base.color;
@@ -328,15 +264,26 @@ fn table_body<'a>(
                                 ..Default::default()
                             }
                         } else {
-                            let mut st = container::bordered_box(theme);
+                            let mut st = container::transparent(theme);
                             st.background = Some(mid.into());
                             st
                         }
                     })
                     .boxed()
             } else {
-                if outline {
-                    container(sash).style(container::bordered_box).boxed()
+                if outline || header_footer {
+                    container(sash)
+                        .style(move |theme| {
+                            if let Some(st) = container_style_opt_local.clone() {
+                                st.to_iced(theme, &container_style_std_opt_local)
+                            } else {
+                                match &container_style_std_opt_local {
+                                    Some(std) => std.to_iced(theme),
+                                    None => widget::container::bordered_box(theme),
+                                }
+                            }
+                        })
+                        .boxed()
                 } else {
                     sash
                 }
@@ -377,7 +324,6 @@ impl Table {
         mut sections: TableSections<'a>,
         widgets: &'a HashMap<usize, Widgets>,
     ) -> Option<Element<'a, Message, Theme, Renderer>> {
-        
         if !self.show {
             return None;
         }
@@ -405,7 +351,9 @@ impl Table {
         if !sections.body_content.is_empty() {
             let body = if let Some(bd) = sections.body_params {
                 bd
-            } else { &TableBody::default() };
+            } else {
+                &TableBody::default()
+            };
 
             parts.push(body.construct(
                 widgets,
@@ -450,7 +398,6 @@ impl TableHeader {
         min_size: f32,
         sash_size: f32,
     ) -> Element<'a, Message, Theme, Renderer> {
-        
         let total_width: f32 = sizes.iter().sum();
         let n_cols = sizes.len().max(1);
         let mut iter = content.into_iter();
@@ -504,7 +451,6 @@ impl TableBody {
         sash_size: f32,
         min_size: f32,
     ) -> Element<'a, Message, Theme, Renderer> {
-
         let n_cols = sizes.len().max(1);
         let mut iter = content.into_iter();
         let mut rows: Vec<Element<'a, Message, Theme, Renderer>> = vec![];
@@ -514,14 +460,16 @@ impl TableBody {
             if cells.is_empty() {
                 break;
             }
-            let sash: Element<'a, Message, Theme, Renderer> = 
+            let sash: Element<'a, Message, Theme, Renderer> =
                 SashH::new(cells, sizes.clone(), self.row_height.unwrap_or(30.0), sash_size)
-                .on_resize(move |s_id, idx, val| Message::Table(table_id, TableBasicMessage::ResizeH(s_id, idx, val)))
-                .min_size(min_size)
-                .sync_sashes(sizes.clone())
-                .style(ipg_sash::sash::subtle)
-                .clip(true)
-                .boxed();
+                    .on_resize(move |s_id, idx, val| {
+                        Message::Table(table_id, TableBasicMessage::ResizeH(s_id, idx, val))
+                    })
+                    .min_size(min_size)
+                    .sync_sashes(sizes.clone())
+                    .style(ipg_sash::sash::subtle)
+                    .clip(true)
+                    .boxed();
             if row_idx % 2 == 1 {
                 rows.push(
                     container(sash)
@@ -560,7 +508,6 @@ impl TableBody {
         } else {
             column(rows).boxed()
         }
-
     }
 }
 
@@ -586,7 +533,6 @@ impl TableFooter {
         min_size: f32,
         sash_size: f32,
     ) -> Element<'a, Message, Theme, Renderer> {
-        
         let total_width: f32 = sizes.iter().sum();
         let n_cols = sizes.len().max(1);
         let mut iter = content.into_iter();
@@ -646,12 +592,10 @@ pub fn table_callback(state: &mut IpgState, widget_id: usize, message: TableBasi
     }
 }
 
-
 #[derive(Debug, Clone, PartialEq, Hash)]
 #[pyclass(eq, eq_int, hash, frozen)]
 pub enum TableBasicParam {
     Body,
-    BodyFooterDividerRuleHeight,
     BodyRowHeights,
     BodyRowHighlight,
     BodyRowOutline,
@@ -669,7 +613,6 @@ pub enum TableBasicParam {
     FooterTextFormatId,
     FooterTextStyleId,
     Header,
-    HeaderBodyDividerRuleHeight,
     HeaderHeight,
     HeaderSashSize,
     HeaderSashStyleId,
@@ -679,7 +622,6 @@ pub enum TableBasicParam {
     MinSize,
     ResizeColumnsEnabled,
     ResizeTableEnabled,
-    RuleStyleId,
     ScrollableHeight,
     Show,
 }
@@ -694,11 +636,6 @@ impl WidgetParamUpdate for TableBasic {
     fn param_update(&mut self, param: Self::Param, value: &PyObject) {
         match param {
             TableBasicParam::Body => set_t_value(&mut self.body, value, "TableParam::Body"),
-            TableBasicParam::BodyFooterDividerRuleHeight => set_t_value(
-                &mut self.body_footer_divider_rule_height,
-                value,
-                "TableBasicParam::BodyFooterDividerRuleHeight",
-            ),
             TableBasicParam::BodyRowHeights => {
                 set_t_value(&mut self.body_row_heights, value, "TableParam::BodyRowHeights")
             }
@@ -754,11 +691,6 @@ impl WidgetParamUpdate for TableBasic {
                 "TableBasicParam::FooterTextStyleId",
             ),
             TableBasicParam::Header => set_t_value(&mut self.header, value, "TableParam::Header"),
-            TableBasicParam::HeaderBodyDividerRuleHeight => set_t_value(
-                &mut self.header_body_divider_rule_height,
-                value,
-                "TableBasicParam::HeaderBodyDividerRuleHeight",
-            ),
             TableBasicParam::HeaderHeight => set_t_value(&mut self.header_height, value, "TableParam::HeaderHeight"),
             TableBasicParam::HeaderSashSize => {
                 set_t_value(&mut self.header_sash_size, value, "TableBasicParam::HeaderSashSize")
@@ -794,7 +726,6 @@ impl WidgetParamUpdate for TableBasic {
                 value,
                 "TableBasicParam::ResizeTableEnabled",
             ),
-            TableBasicParam::RuleStyleId => set_t_value(&mut self.rule_style_id, value, "TableBasicParam::RuleStyleId"),
             TableBasicParam::ScrollableHeight => {
                 set_t_value(&mut self.scrollable_height, value, "TableBasicParam::ScrollableHeight")
             }

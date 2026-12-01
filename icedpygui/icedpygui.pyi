@@ -145,18 +145,6 @@ def add_combobox_menu_style(
     int: The numeric style ID to pass to a combobox's ``style_id``.
     """
 
-class ContainerStyleStd:
-    """Container standard styles"""
-    BorderedBox=''
-    Danger=''
-    Dark=''
-    Primary=''
-    RoundedBox=''
-    Secondary=''
-    Success=''
-    Transparent=''
-    Warning=''
-
 def add_container_style(
         bkg_color: Color | None = None,
         bkg_color_alpha: list[float, 4] | None = None,
@@ -250,46 +238,46 @@ def load_font(path: str) -> None:
 
 class FontFamily:
     """Font fakmily parameters"""
-    Name=''
-    Cursive=''
-    Fantasy=''
-    Monospace=''
-    SansSerif=''
-    Serif=''
+    Name=...
+    Cursive=...
+    Fantasy=...
+    Monospace=...
+    SansSerif=...
+    Serif=...
 
 
 class FontStretch:
     """Font stretch parameters"""
-    Condensed=''
-    Expanded=''
-    ExtraCondensed=''
-    ExtraExpanded=''
-    Normal=''
-    SemiCondensed=''
-    SemiExpanded=''
-    UltraCondensed=''
-    UltraExpanded=''
+    Condensed=...
+    Expanded=...
+    ExtraCondensed=...
+    ExtraExpanded=...
+    Normal=...
+    SemiCondensed=...
+    SemiExpanded=...
+    UltraCondensed=...
+    UltraExpanded=...
 
 
 class FontStyle:
     """Font styling"""
-    Normal=''
-    Italic=''
-    Oblique=''
+    Normal=...
+    Italic=...
+    Oblique=...
 
 
 class FontWeight:
     """Adds a font weighting
     """
-    Black=''
-    Bold=''
-    ExtraBold=''
-    ExtraLight=''
-    Light=''
-    Medium=''
-    Normal=''
-    Semibold=''
-    Thin=''
+    Black=...
+    Bold=...
+    ExtraBold=...
+    ExtraLight=...
+    Light=...
+    Medium=...
+    Normal=...
+    Semibold=...
+    Thin=...
 
 
 def add_menu_button_style(
@@ -479,7 +467,15 @@ def add_rule_style(
     """
 
 def add_sash_style(
-
+    bkg_color: Color | None = None,
+    bkg_color_alpha: float | None = None,
+    bkg_rgba: list[float, 4] | None = None,
+    border_color: Color | None = None,
+    border_color_alpha: float | None = None,
+    border_rgba: list[float, 4] | None = None,
+    border_width: float | None = None,
+    border_radius: float | None = None,
+    gen_id: int | None = None,
     ) -> int:
     """
     Add styling to a sash handle bar.
@@ -521,6 +517,8 @@ def add_sash_style(
     int
         The numeric style ID to pass to a sash's ``style_id`` parameter.
     """
+
+
 class SashParam:
     """
     Sash Parameters: Resizable panels container.
@@ -1034,10 +1032,10 @@ def add_chart_title(
 
 class ChartLegendCategory:
     """Chart Legend Type"""
-    Normal=''
-    RoundRect=''
-    Circle=''
-    Rect=''
+    Normal=...
+    RoundRect=...
+    Circle=...
+    Rect=...
 
 
 def add_chart_legend(
@@ -1258,9 +1256,9 @@ class TextContrast:
     Muted : TextContrast
         Reduced emphasis — secondary text feel (~70% opacity).
     """
-    Maximum=''
-    Soft=''
-    Muted=''
+    Maximum=...
+    Soft=...
+    Muted=...
 
 
 def get_color_palette(
@@ -1855,17 +1853,17 @@ class DrawMode:
 
 class CanvasWidget:
     """List of canvas widget available"""
-    Arc=''
-    Bezier=''
-    Circle=''
-    Ellipse=''
-    Image=''
-    Line=''
-    Polygon=''
-    PolyLine=''
-    RightTriangle=''
-    FreeHand=''
-    Text=''
+    Arc=...
+    Bezier=...
+    Circle=...
+    Ellipse=...
+    Image=...
+    Line=...
+    Polygon=...
+    PolyLine=...
+    RightTriangle=...
+    FreeHand=...
+    Text=...
 
 
 class CanvasParam:
@@ -1909,57 +1907,18 @@ class CanvasImageParam:
     Position: tuple[float, float]
     Rotation: float
 
-
-class CardStyleStd:
-    """
-    The standard styles for the card widget
-    """
-    Danger=''
-    Dark=''
-    Info=''
-    Light=''
-    Primary=''
-    Secondary=''
-    Success=''
-    Warning=''
-    White=''
-
-
 class ChartTheme:
     """Cahrt themes"""
-    DarkTheme=''
-    AntTheme=''
-    VintageTheme=''
-    ShineTheme=''
-    WaldenTheme=''
-    WesterosTheme=''
-    ChalkTheme=''
-    GrafanaTheme=''
-    ShadcnTheme=''
+    DarkTheme=...
+    AntTheme=...
+    VintageTheme=...
+    ShineTheme=...
+    WaldenTheme=...
+    WesterosTheme=...
+    ChalkTheme=...
+    GrafanaTheme=...
+    ShadcnTheme=...
 
-
-class CardParam:
-    """
-    The card parameters
-
-    Parameters
-    ----------
-    Body: str
-        The body string
-    Foot: str
-        The footer string
-    Head: str
-        The header string
-    IsOpen: bool
-        Whether the card is open or minimized
-    Style: CardStyle
-        The string id of the add_card_style()
-    """
-    Body: str
-    Foot: str
-    Head: str
-    IsOpen: bool
-    Style: str
 
 
 class ColorPickerParam:
@@ -2073,6 +2032,18 @@ class ColumnParam:
     Width: float
     WidthFill: bool
 
+class ContainerStyleStd:
+    """Container standard styles"""
+    BorderedBox=...
+    Danger=...
+    Dark=...
+    Primary=...
+    RoundedBox=...
+    Secondary=...
+    SquaredBox=...
+    Success=...
+    Transparent=...
+    Warning=...
 
 class ContainerParam:
     """Container parameters"""
@@ -2273,7 +2244,7 @@ class ContentFit:
 
 
 class FilterMethod:
-    '''
+    """
     How the image is filtered
 
     Parameters
@@ -2282,7 +2253,7 @@ class FilterMethod:
         Bi-linear interpolation image filtering strategy.
     Nearest: ImageMethodFilter.Nearest
         Nearest neighbor image filtering strategy.
-    '''
+    """
     Linear: str
     Nearest: str
 
@@ -2552,29 +2523,29 @@ class MenuType:
     """
     The type of widgets a menu item can be.  Used in item_styles parameter.
     """
-    Button=''
-    Checkbox=''
-    Dot=''
-    Label=''
-    Line=''
-    Text=''
-    Toggler=''
+    Button=...
+    Checkbox=...
+    Dot=...
+    Label=...
+    Line=...
+    Text=...
+    Toggler=...
 
 class MousePointer:
     """
     Pointer types for the mouse interactions
     """
-    Idle=''
-    Pointer=''
-    Grab=''
-    Text=''
-    Crosshair=''
-    Working=''
-    Grabbing=''
-    ResizingHorizontally=''
-    ResizingVertically=''
-    NotAllowed=''
-    ZoomIn=''
+    Idle=...
+    Pointer=...
+    Grab=...
+    Text=...
+    Crosshair=...
+    Working=...
+    Grabbing=...
+    ResizingHorizontally=...
+    ResizingVertically=...
+    NotAllowed=...
+    ZoomIn=...
 
 class OpaqueParam:
     """
@@ -2626,10 +2597,10 @@ class PickListHandle:
     """
     The type of handle for the picklist.
     """
-    Arrow=''
-    Dynamic=''
-    HandleNone=''
-    Static=''
+    Arrow=...
+    Dynamic=...
+    HandleNone=...
+    Static=...
 
 
 class PickListStyleParam:
@@ -2750,11 +2721,11 @@ class ProgressBarStyleParam:
 
 class ProgressBarStyleStd:
     """Standard styles for the progress bar"""
-    Danger=''
-    Primary=''
-    Secondary=''
-    Success=''
-    Warning=''
+    Danger=...
+    Primary=...
+    Secondary=...
+    Success=...
+    Warning=...
 
 
 class RadioParam:
@@ -2887,9 +2858,9 @@ class ScrollableDirection:
     """
     The scroll direction of the Scrollable
     """
-    Vertical=''
-    Horizontal=''
-    Both=''
+    Vertical=...
+    Horizontal=...
+    Both=...
 
 
 class ScrollableParam:
@@ -3603,54 +3574,54 @@ class TogglerParam:
 
 class ToolTipParam:
     """Params for updaing the tooltip"""
-    ContainerStyleId=''
-    ContentId=''
-    DelaySec=''
-    Gap=''
-    Padding=''
-    PositionFollowCursor=''
-    PositionBottom=''
-    PositionLeft=''
-    PositionTop=''
-    PositionRight=''
-    SnapWithinViewport=''
-    Text=''
+    ContainerStyleId=...
+    ContentId=...
+    DelaySec=...
+    Gap=...
+    Padding=...
+    PositionFollowCursor=...
+    PositionBottom=...
+    PositionLeft=...
+    PositionTop=...
+    PositionRight=...
+    SnapWithinViewport=...
+    Text=...
 
 class WindowLevel:
     """The stacking order of the windows"""
-    Normal=''
-    AlwaysOnBottom=''
-    AlwaysOnTop=''
+    Normal=...
+    AlwaysOnBottom=...
+    AlwaysOnTop=...
 
 
 class WindowTheme:
     """Window themes"""
-    Dark=''
-    Light=''
-    CatppuccinLatte=''
-    CatppuccinFrappe=''
-    CatppuccinMacchiato=''
-    CatppuccinMocha=''
-    Dracula=''
-    Ferra=''
-    GruvboxLight=''
-    GruvboxDark=''
-    KanagawaWave=''
-    KanagawaDragon=''
-    KanagawaLotus=''
-    Moonfly=''
-    Nightfly=''
-    Nord=''
-    Oxocarbon=''
-    SolarizedLight=''
-    SolarizedDark=''
-    TokyoNight=''
-    TokyoNightStorm=''
-    TokyoNightLight=''
+    Dark=...
+    Light=...
+    CatppuccinLatte=...
+    CatppuccinFrappe=...
+    CatppuccinMacchiato=...
+    CatppuccinMocha=...
+    Dracula=...
+    Ferra=...
+    GruvboxLight=...
+    GruvboxDark=...
+    KanagawaWave=...
+    KanagawaDragon=...
+    KanagawaLotus=...
+    Moonfly=...
+    Nightfly=...
+    Nord=...
+    Oxocarbon=...
+    SolarizedLight=...
+    SolarizedDark=...
+    TokyoNight=...
+    TokyoNightStorm=...
+    TokyoNightLight=...
 
 
 class WindowParam:
-    '''
+    """
     Parameters
     ----------
     Center: bool
@@ -3695,7 +3666,7 @@ class WindowParam:
         Setting for the window title.
     Transparent: bool
         Whetehr the window background is transparent.
-    '''
+    """
     Center : bool
     Closeable : bool
     Debug : bool

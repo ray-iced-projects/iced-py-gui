@@ -77,7 +77,7 @@ def sort_books(pick_id: int, sort_direction: str):
 
 
 def filter_genre(_pick_id: int, genre: str):
-    """Filter by Genre — shows only rows matching the selected genre (or all if 'None')."""
+    """Filter by Genre"""
     genre_col = header.index("Genre")
     filtered = book_lines if genre == "None" else [
         row for row in book_lines if row[genre_col] == genre
@@ -113,6 +113,12 @@ with Window(
             sash_size=6,
             ):
 
+            # Two differrent headers are added here because
+            # I wanted different row sizes.  If that is not the case,
+            # just add one header and add widgets as needed as long
+            # as you fill the columns up.  For example, we have 8 cols
+            # and to have 2 headers, you'll need 16 widgets.  Use add_space()
+            # or add_text("") when you want to skip a column.
             with TableHeader(row_height=50.0):
                 for h1 in header:
                     if "Sales" in h1:
@@ -121,6 +127,7 @@ with Window(
                     else:
                         add_text(content=h1, format_id=text_center_align)
 
+            # The default row height is 30.0
             with TableHeader():
                 for h2 in header:
                     pl_id = add_pick_list(
@@ -130,8 +137,12 @@ with Window(
                         width_fill=True,
                         on_select=sort_books)
 
+                    # Making a dict to associate the pick_list
+                    # with the column name.
                     sort_dict[h2] = pl_id
 
+            # In this case, we use a filler add_space() to skip
+            # unused columns.
             with TableHeader():
                 for index in range(len(header)):
                     if index == len(header)-1:
@@ -143,6 +154,10 @@ with Window(
                     else:
                         add_space(width=0)
 
+            # When a scrollable table is needed, just
+            # use the body_height parameter.  When the
+            # body_height is less than the table height,
+            # the scrollable will appear allowing one to scroll.
             with TableBody(body_height=400.0):
                 for row in book_lines:
                     for idx, cell in enumerate(row):
@@ -152,7 +167,7 @@ with Window(
                         else:
                             body_text_ids.append(
                                 add_text(content=cell, format_id=text_left_align))
-
+            # In this case, no footer is needed but addded for completeness.
             with TableFooter():
                 for f in footers:
                     add_text(content=f, format_id=text_center_align)

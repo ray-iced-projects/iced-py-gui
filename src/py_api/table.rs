@@ -3,10 +3,8 @@
 use pyo3::{Py, PyAny, PyResult, pyfunction};
 type PyObject = Py<PyAny>;
 
-use crate::{access_state, add_callback_name_to_mutex, add_user_data_to_mutex, 
-    state::{Containers, Widgets, get_id, set_state_cont_wnd_ids, set_state_of_container, 
-        set_state_of_widget}, widgets::{callbacks::CallbackName, ipg_sash::SashStyleStd, 
-            ipg_table::{Table, TableBasic, TableBody, TableFooter, TableHeader}}};
+use crate::{access_state, add_callback_name_to_mutex, add_user_data_to_mutex, state::{Containers, Widgets, get_id, set_state_cont_wnd_ids, set_state_of_container, 
+        set_state_of_widget}, widgets::{callbacks::CallbackName, ipg_container::ContainerStyleStd, ipg_sash::SashStyleStd, ipg_table::{Table, TableBasic, TableBody, TableFooter, TableHeader}}};
 
 
 /// Add a table basic widget.
@@ -31,6 +29,10 @@ use crate::{access_state, add_callback_name_to_mutex, add_user_data_to_mutex,
 ///     Sets the id via the add_text_format() method.
 /// body_text_style_id: int, Optional
 ///     Sets the id via the add_text_style() method.
+/// body_container_style_id: int, Optional
+///     Sets the id via add_container_style() for the body background.
+/// body_container_style_std: Option<ContainerStyleStd>,
+///     Sets the standard background style via ContainerStyleStd.
 /// body_row_outline : bool, default True
 ///     Whether to show an outline on body rows.
 /// footer : list of str, Optional
@@ -41,6 +43,10 @@ use crate::{access_state, add_callback_name_to_mutex, add_user_data_to_mutex,
 ///     Sets the id via the add_text_format() method.
 /// footer_text_style_id: int, Optional
 ///     Sets the id via the add_text_style() method.
+/// footer_container_style_id: int, Optional
+///     Sets the id via add_container_style() for the footer background.
+/// footer_container_style_std: Option<ContainerStyleStd>,
+///     Sets the standard background style via ContainerStyleStd.
 /// header : list of str, Optional
 ///     Sets the column header labels.
 /// header_height : float, Optional
@@ -49,12 +55,14 @@ use crate::{access_state, add_callback_name_to_mutex, add_user_data_to_mutex,
 ///     Sets the id via the add_text_format() method.
 /// header_text_style_id: int, Optional
 ///     Sets the id via the add_text_style() method.
+/// header_container_style_id: int, Optional
+///     Sets the id via add_container_style() for the header background.
+/// header_container_style_std: Option<ContainerStyleStd>,
+///     Sets the standard background style via ContainerStyleStd.
 /// header_body_divider_rule_height: float = 3.0
 ///     The dividing rule between header and body.
 /// body_footer_divider_rule_height: float = 0.0
 ///     The dividing rule between body and footer.
-/// rule_style_id: int, Optional
-///     Style of the dividing rules.
 /// min_size : float, default 0.0
 ///     Sets the minimum column width in logical pixels.
 /// resize_columns_enabled : bool, default True
@@ -93,18 +101,21 @@ use crate::{access_state, add_callback_name_to_mutex, add_user_data_to_mutex,
     body_row_outline=true,
     body_text_format_id=None,
     body_text_style_id=None,
+    body_container_style_id=None,
+    body_container_style_std=None,
     footer_height=None,
     footer=None,
     footer_text_format_id=None,
     footer_text_style_id=None,
+    footer_container_style_id=None,
+    footer_container_style_std=None,
     gen_id=None,
     header_height=None,
     header=None,
     header_text_format_id=None,
     header_text_style_id=None,
-    header_body_divider_rule_height=3.0,
-    body_footer_divider_rule_height=0.0,
-    rule_style_id=None,
+    header_container_style_id=None,
+    header_container_style_std=None,
     min_size=0.0,
     on_column_resize=None,
     resize_columns_enabled=true,
@@ -132,18 +143,21 @@ pub fn add_table_basic(
     body_row_outline: bool,
     body_text_format_id: Option<usize>,
     body_text_style_id: Option<usize>,
+    body_container_style_id: Option<usize>,
+    body_container_style_std: Option<ContainerStyleStd>,
     footer_height: Option<f32>,
     footer: Option<Vec<String>>,
     footer_text_format_id: Option<usize>,
     footer_text_style_id: Option<usize>,
+    footer_container_style_id: Option<usize>,
+    footer_container_style_std: Option<ContainerStyleStd>,
     gen_id: Option<usize>,
     header_height: Option<f32>,
     header: Option<Vec<String>>,
     header_text_format_id: Option<usize>,
     header_text_style_id: Option<usize>,
-    header_body_divider_rule_height: f32,
-    body_footer_divider_rule_height: f32,
-    rule_style_id: Option<usize>,
+    header_container_style_id: Option<usize>,
+    header_container_style_std: Option<ContainerStyleStd>,
     min_size: f32,
     on_column_resize: Option<PyObject>,
     resize_columns_enabled: bool,
@@ -188,18 +202,22 @@ pub fn add_table_basic(
             body,
             body_text_format_id,
             body_text_style_id,
+            body_container_style_id,
+            body_container_style_std,
             column_widths,
             footer_height,
             footer,
             footer_text_format_id,
             footer_text_style_id,
+            footer_container_style_id,
+            footer_container_style_std,
             header_height,
             header,
             header_text_format_id,
             header_text_style_id,
-            header_body_divider_rule_height,
-            body_footer_divider_rule_height,
-            rule_style_id,min_size,
+            header_container_style_id,
+            header_container_style_std,
+            min_size,
             resize_columns_enabled,
             resize_table_enabled,
             header_sash_size,

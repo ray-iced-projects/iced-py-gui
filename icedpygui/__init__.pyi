@@ -2357,15 +2357,21 @@ def add_table_basic(
     body_row_outline: bool | None = None,
     body_text_format_id: int | None = None,
     body_text_style_id: int | None = None,
+    body_container_style_id: int | None = None,
+    body_container_style_std: ContainerStyleStd | None = None,
     footer_height: float | None = None,
     footer: list[str] | None = None,
     footer_text_format_id: int | None = None,
     footer_text_style_id: int | None = None,
+    footer_container_style_id: int | None = None,
+    footer_container_style_std: ContainerStyleStd | None = None,
     gen_id: int | None = None,
     header_height: float | None = None,
     header: list[str] | None = None,
     header_text_format_id: int | None = None,
     header_text_style_id: int | None = None,
+    header_container_style_id: int | None = None,
+    header_container_style_std: ContainerStyleStd | None = None,
     header_body_divider_rule_height: float = 3.0,
     body_footer_divider_rule_height: float = 0.0,
     rule_style_id: int | None = None,
@@ -2403,6 +2409,10 @@ def add_table_basic(
         Sets the id via the add_text_format() method.
     body_text_style_id: int, Optional
         Sets the id via the add_text_style() method.
+    body_container_style_id: int, Optional
+        Sets the id via add_container_style() for the body background.
+    body_container_style_std: Option<ContainerStyleStd>,
+        Sets the standard background style via ContainerStyleStd.
     body_row_outline : bool, default True
         Whether to show an outline on body rows.
     footer : list of str, Optional
@@ -2413,6 +2423,10 @@ def add_table_basic(
         Sets the id via the add_text_format() method.
     footer_text_style_id: int, Optional
         Sets the id via the add_text_style() method.
+    footer_container_style_id: int, Optional
+        Sets the id via add_container_style() for the footer background.
+    footer_container_style_std: Option<ContainerStyleStd>,
+        Sets the standard background style via ContainerStyleStd.
     header : list of str, Optional
         Sets the column header labels.
     header_height : float, Optional
@@ -2421,6 +2435,10 @@ def add_table_basic(
         Sets the id via the add_text_format() method.
     header_text_style_id: int, Optional
         Sets the id via the add_text_style() method.
+    header_container_style_id: int, Optional
+        Sets the id via add_container_style() for the header background.
+    header_container_style_std: Option<ContainerStyleStd>,
+        Sets the standard background style via ContainerStyleStd.
     header_body_divider_rule_height: float = 3.0,
         Sets the height of the rule divider.
     body_footer_divider_rule_height: float = 0.0,

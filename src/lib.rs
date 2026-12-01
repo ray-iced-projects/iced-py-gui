@@ -155,9 +155,6 @@ fn icedpygui(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(add_button, m)?)?;
     m.add_function(wrap_pyfunction!(clipboard_write, m)?)?;
     m.add_function(wrap_pyfunction!(clipboard_callback, m)?)?;
-    // m.add_function(wrap_pyfunction!(add_card_style, m)?)?;
-    // m.add_function(wrap_pyfunction!(add_card_class, m)?)?;
-    // m.add_function(wrap_pyfunction!(add_card, m)?)?;
     m.add_function(wrap_pyfunction!(add_checkbox_style, m)?)?;
     m.add_function(wrap_pyfunction!(add_checkbox, m)?)?;
     m.add_function(wrap_pyfunction!(add_color_picker, m)?)?;
